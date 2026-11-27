@@ -15,7 +15,11 @@ beforeEach(async () => {
   sendMock.mockImplementation(async () => ({}));
   mail.__setTransport({ sendMail: sendMock as never });
 });
-afterEach(() => mail.__setTransport(undefined));
+afterEach(async () => {
+  // sendMail kicks delivery in the background; on a remote database let it finish before the next test resets the data.
+  await new Promise((r) => setTimeout(r, 2500));
+  mail.__setTransport(undefined);
+});
 
 async function queue(to = "a@x.com", subject = "Hello") {
   await prisma.emailOutbox.create({ data: { to, subject, title: "T", body: "<p>Reset link: https://x/reset?token=abc</p>" } });
@@ -25,7 +29,7 @@ describe("email outbox", () => {
   it("sendMail queues the email; processing delivers it once and clears the body", async () => {
     await mail.sendMail("cust@x.com", { subject: "Booking confirmed", preheader: "See you soon", html: "<p>See you</p>", text: "See you" });
     // sendMail also kicks delivery in the background; wait for it, then run again (nothing left)
-    await vi.waitFor(async () => expect((await prisma.emailOutbox.findFirstOrThrow()).status).toBe("SENT"));
+    await vi.waitFor(async () => expect((await prisma.emailOutbox.findFirstOrThrow()).status).toBe("SENT"), { timeout: 20_000, interval: 250 });
     await mail.processOutbox();
     expect(sendMock).toHaveBeenCalledTimes(1);
     expect(sentTo()).toEqual(["cust@x.com"]);
@@ -100,7 +104,7 @@ describe("email outbox", () => {
     await queue();
     await prisma.emailOutbox.updateMany({ data: { status: "FAILED", attempts: 5, lastError: "x" } });
     expect(await mail.retryFailedEmails()).toBe(1);
-    await vi.waitFor(async () => expect((await prisma.emailOutbox.findFirstOrThrow()).status).toBe("SENT"));
+    await vi.waitFor(async () => expect((await prisma.emailOutbox.findFirstOrThrow()).status).toBe("SENT"), { timeout: 20_000, interval: 250 });
   });
 });
 

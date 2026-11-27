@@ -26,7 +26,7 @@ export default defineConfig({
           setupFiles: ["tests/helpers/integration-setup.ts"],
           // One database schema is shared, so run files one after another.
           fileParallelism: false,
-          testTimeout: 30_000,
+          testTimeout: 120_000,
           hookTimeout: 60_000,
           env: {
             DATABASE_URL: testDbUrl("slotly_test"),

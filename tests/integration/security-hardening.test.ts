@@ -103,7 +103,7 @@ describe("booking holds per IP", () => {
     }
     expect(statuses.filter((s) => s === 200)).toHaveLength(40);
     expect(statuses.filter((s) => s === 429).length).toBeGreaterThan(0);
-  });
+  }, 600_000); // ~45 sequential holds: slow against a remote database
 });
 
 describe("failed automatic refund", () => {

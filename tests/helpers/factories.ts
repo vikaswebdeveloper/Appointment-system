@@ -8,16 +8,12 @@ const uid = () => `${Date.now().toString(36)}${(n++).toString(36)}`;
 
 export async function resetDb() {
   resetRateLimits();
-  await prisma.cancellationTicket.deleteMany();
-  await prisma.booking.deleteMany();
-  await prisma.payment.deleteMany();
-  await prisma.blockedDate.deleteMany();
-  await prisma.weeklySchedule.deleteMany();
-  await prisma.place.deleteMany();
-  await prisma.passwordResetToken.deleteMany();
-  await prisma.contactMessage.deleteMany();
-  await prisma.emailOutbox.deleteMany();
-  await prisma.user.deleteMany();
+  // One atomic TRUNCATE of every table in the throwaway test schema (never "public"): row-by-row deletes can
+  // race with work still finishing from the previous test on PostgreSQL.
+  const s = new URL(process.env.DATABASE_URL ?? "postgresql://x/y").searchParams.get("schema");
+  if (s !== "slotly_test") throw new Error("Refusing to reset: DATABASE_URL must use the slotly_test schema.");
+  const tables = await prisma.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname = ${s} AND tablename <> '_prisma_migrations'`;
+  await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${tables.map((t) => `"slotly_test"."${t.tablename}"`).join(", ")} CASCADE`);
 }
 
 export const PASSWORD = "Passw0rd!x";
