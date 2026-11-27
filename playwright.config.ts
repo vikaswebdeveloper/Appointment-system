@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { testDbUrl } from "./tests/helpers/db-url";
 
 export const E2E_PORT = 3200;
 export const E2E_URL = `http://localhost:${E2E_PORT}`;
@@ -7,7 +8,7 @@ export const E2E_URL = `http://localhost:${E2E_PORT}`;
 export const E2E_ENV = {
   NODE_ENV: "production",
   NEXT_DIST_DIR: ".next-e2e",
-  DATABASE_URL: "file:./e2e.db",
+  DATABASE_URL: testDbUrl("slotly_e2e"),
   NEXTAUTH_URL: E2E_URL,
   NEXT_PUBLIC_APP_URL: E2E_URL,
   NEXTAUTH_SECRET: "e2e-secret-not-for-production",

@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
+import { testDbUrl } from "./tests/helpers/db-url";
 
 const alias = { "@": path.resolve(import.meta.dirname, "src") };
 
@@ -23,12 +24,12 @@ export default defineConfig({
           environment: "node",
           globalSetup: ["tests/helpers/global-setup.ts"],
           setupFiles: ["tests/helpers/integration-setup.ts"],
-          // One SQLite database is shared, so run files one after another.
+          // One database schema is shared, so run files one after another.
           fileParallelism: false,
           testTimeout: 30_000,
           hookTimeout: 60_000,
           env: {
-            DATABASE_URL: "file:./test.db",
+            DATABASE_URL: testDbUrl("slotly_test"),
             NEXTAUTH_SECRET: "test-secret",
             RAZORPAY_KEY_ID: "rzp_test_key",
             RAZORPAY_KEY_SECRET: "test_key_secret",

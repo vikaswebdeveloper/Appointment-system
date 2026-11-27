@@ -39,7 +39,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
   const where: Prisma.BookingWhereInput = {
     status: status ? status : { not: "EXPIRED" },
     ...(sp.place ? { placeId: sp.place } : {}),
-    ...(q ? { OR: [{ code: { contains: q } }, { customer: { name: { contains: q } } }, { customer: { email: { contains: q } } }] } : {}),
+    ...(q ? { OR: [{ code: { contains: q, mode: "insensitive" } }, { customer: { name: { contains: q, mode: "insensitive" } } }, { customer: { email: { contains: q, mode: "insensitive" } } }] } : {}),
     ...((isDate(sp.from) || isDate(sp.to)) && {
       startAt: {
         ...(isDate(sp.from) ? { gte: fromZonedTime(`${sp.from}T00:00:00`, BUSINESS_TZ) } : {}),

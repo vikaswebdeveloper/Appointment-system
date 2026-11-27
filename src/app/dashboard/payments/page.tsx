@@ -30,10 +30,10 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
     ...(q
       ? {
           OR: [
-            { razorpayPaymentId: { contains: q } },
-            { razorpayOrderId: { contains: q } },
-            { bookings: { some: { code: { contains: q } } } },
-            { bookings: { some: { customer: { name: { contains: q } } } } },
+            { razorpayPaymentId: { contains: q, mode: "insensitive" } },
+            { razorpayOrderId: { contains: q, mode: "insensitive" } },
+            { bookings: { some: { code: { contains: q, mode: "insensitive" } } } },
+            { bookings: { some: { customer: { name: { contains: q, mode: "insensitive" } } } } },
           ],
         }
       : {}),

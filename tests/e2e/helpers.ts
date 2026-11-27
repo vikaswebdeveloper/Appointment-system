@@ -1,12 +1,9 @@
-import path from "node:path";
 import crypto from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { expect, type Page } from "@playwright/test";
 import { E2E_ENV } from "../../playwright.config";
 
-export const DB_FILE = path.resolve(process.cwd(), "prisma/e2e.db");
-// Forward slashes so the SQLite URL is identical on Windows (C:\...\e2e.db -> C:/.../e2e.db) and Linux/macOS.
-export const db = new PrismaClient({ datasources: { db: { url: `file:${DB_FILE.replace(/\\/g, "/")}` } } });
+export const db = new PrismaClient({ datasources: { db: { url: E2E_ENV.DATABASE_URL } } });
 
 export const OWNER = { email: E2E_ENV.OWNER_EMAIL, password: E2E_ENV.OWNER_PASSWORD };
 export const CUSTOMER = { email: "customer@demo.local", password: "Demo@1234" };

@@ -1,17 +1,16 @@
 import { execSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
+import { testDbUrl } from "./db-url";
 
-/** Fresh SQLite database for the integration suite, built from the real migrations. */
+const SCHEMA = "slotly_test";
+
+function run(cmd: string, input?: string) {
+  execSync(cmd, { cwd: process.cwd(), env: { ...process.env, DATABASE_URL: testDbUrl(SCHEMA) }, stdio: "pipe", input });
+}
+const dropSchema = () => run("npx prisma db execute --stdin --schema prisma/schema.prisma", `DROP SCHEMA IF EXISTS "${SCHEMA}" CASCADE;`);
+
+/** Fresh PostgreSQL schema for the integration suite, built from the real migrations. */
 export default function setup() {
-  const db = path.resolve(process.cwd(), "prisma/test.db");
-  for (const f of [db, `${db}-journal`]) if (fs.existsSync(f)) fs.rmSync(f);
-  execSync("npx prisma migrate deploy", {
-    cwd: process.cwd(),
-    env: { ...process.env, DATABASE_URL: "file:./test.db" },
-    stdio: "pipe",
-  });
-  return () => {
-    for (const f of [db, `${db}-journal`]) if (fs.existsSync(f)) fs.rmSync(f);
-  };
+  dropSchema();
+  run("npx prisma migrate deploy");
+  return () => dropSchema();
 }
