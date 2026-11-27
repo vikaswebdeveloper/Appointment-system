@@ -1,0 +1,248 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #faf9f6;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --muted: #f2f0eb;
+  --muted-foreground: #5c5a55;
+  --border: #e5e2dc;
+  --input: #d6d2ca;
+  --primary: #1a1a1a;
+  --primary-foreground: #faf9f6;
+  --accent: #bf532d;
+  --accent-foreground: #ffffff;
+  --ring: #bf532d;
+  --success: #2f6b3f;
+  --warning: #8a5210;
+  --danger: #b3261e;
+  --glass: #ffffff;
+  --band: #1a1a1a;
+}
+
+.dark {
+  --background: #161514;
+  --foreground: #edeae4;
+  --card: #1e1d1b;
+  --card-foreground: #edeae4;
+  --muted: #262522;
+  --muted-foreground: #a8a39a;
+  --border: #34322e;
+  --input: #47443e;
+  --primary: #edeae4;
+  --primary-foreground: #161514;
+  --accent: #e07a55;
+  --accent-foreground: #161514;
+  --ring: #e07a55;
+  --success: #7bc58f;
+  --warning: #e0a050;
+  --danger: #f08a80;
+  --glass: #1e1d1b;
+  --band: #23211e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-glass: var(--glass);
+  --color-band: var(--band);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-dmserif), Georgia, serif;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  --animate-shimmer: shimmer 1.8s linear infinite;
+  --animate-spin-slow: spin 12s linear infinite;
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+/*
+ * Entrance animation in pure CSS: it starts at first paint, before JavaScript loads,
+ * so headings are never hidden while the page hydrates (keeps Largest Contentful Paint fast).
+ */
+@keyframes enter {
+  from { opacity: 0; transform: translateY(var(--enter-y, 14px)); }
+  to { opacity: 1; transform: none; }
+}
+/*
+ * fill-mode `backwards` (not `both`): the start state applies during any delay, and nothing stays
+ * applied once the animation ends. A transform left applied would turn the element into the containing
+ * block and stacking context for every `position: fixed` child (dialogs, overlays), trapping them.
+ */
+.animate-enter {
+  animation: enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+/* Children enter one after another (auth forms). */
+.enter-stagger > * {
+  animation: enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --enter-y: 16px;
+}
+.enter-stagger > :nth-child(2) { animation-delay: 70ms; }
+.enter-stagger > :nth-child(3) { animation-delay: 140ms; }
+.enter-stagger > :nth-child(4) { animation-delay: 210ms; }
+.enter-stagger > :nth-child(5) { animation-delay: 280ms; }
+.enter-stagger > :nth-child(6) { animation-delay: 350ms; }
+.enter-stagger > :nth-child(n + 7) { animation-delay: 420ms; }
+
+/*
+ * Default border colour, inside the base layer so Tailwind's border-colour utilities
+ * (border-input, border-primary, border-danger/40, hover/focus borders, border-transparent) override it.
+ * Unlayered, this rule would beat every utility and those classes would have no effect.
+ */
+@layer base {
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: var(--border);
+  }
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+/* Headings use the editorial serif (single weight: never synthesize bold) */
+h1, h2 {
+  font-family: var(--font-dmserif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+h1, h2, .font-display {
+  font-synthesis: none;
+}
+/* Dates, times and prices line up */
+body {
+  font-variant-numeric: tabular-nums;
+  /*
+   * Long words (place names, emails, URLs, IDs) wrap instead of pushing a layout wider than the screen.
+   * Text still breaks at spaces first; a word is only split when it cannot fit on a line by itself.
+   * `anywhere` (unlike `break-word`) also lets flex and grid items shrink below their longest word.
+   * Labels, badges and buttons that must stay on one line use `whitespace-nowrap` or `truncate`.
+   */
+  overflow-wrap: anywhere;
+}
+
+/* Brand helpers: solid colours, no gradients */
+.text-gradient {
+  color: var(--primary);
+}
+
+.bg-brand {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.glass {
+  background: var(--card);
+}
+
+
+
+.skeleton {
+  background: linear-gradient(90deg, var(--muted) 25%, color-mix(in oklab, var(--muted) 50%, var(--card)) 50%, var(--muted) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+
+/* Theme switch: circular reveal via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* While the mobile booking bar is open, the scroll-to-top button sits above it instead of covering "Pay". */
+.scroll-top-btn { transition: bottom 0.2s ease; }
+@media (max-width: 1023.98px) {
+  html[data-bottom-bar] .scroll-top-btn { bottom: 6.25rem; }
+}
+
+/* Native date input icon in dark mode */
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+/* Pointer cursor on everything clickable (Tailwind v4 no longer sets it on buttons) */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="switch"],
+  [role="radio"],
+  [role="tab"],
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="date"]:not(:disabled),
+  input[type="time"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  .recharts-sector,
+  .recharts-bar-rectangle {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Prevent decorative blobs from causing horizontal scroll */
+html, body { overflow-x: clip; }
+
+/* -- Scrollbars: hidden everywhere (scrolling still works with wheel, touch, keyboard) -- */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }

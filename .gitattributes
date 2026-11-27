@@ -1,0 +1,11 @@
+# Keep LF line endings on every OS (Windows checkouts included). Prisma checksums migration.sql files,
+# so CRLF conversions would make it report "migration was modified".
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.db binary
